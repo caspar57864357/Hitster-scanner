@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hitster QR-Scan</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #191414;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 10px; font-size: 1.5rem; }
+    #reader {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+    .hidden { display: none !important; }
+    .result-card {
+      background: #1db954;
+      color: #191414;
+      padding: 24px;
+      border-radius: 16px;
+      text-align: center;
+      margin-top: 20px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .spotify-btn {
+      display: inline-block;
+      background: #191414;
+      color: #1db954;
+      padding: 16px 32px;
+      border-radius: 40px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-top: 12px;
+    }
+    .hint {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Hitster QR-Scan</h1>
+  <p>Scanne die Rückseite der Karte.</p>
+
+  <div id="reader"></div>
+
+  <div id="result" class="result-card hidden">
+    <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 8px;">Song erkannt!</div>
+    <a id="spotifyLink" href="#" class="spotify-btn">Auf Spotify öffnen</a>
+    <div class="hint">Der Titel wird hier nicht angezeigt.<br>Pause direkt in der Spotify-App drücken.</div>
+  </div>
+
+  <!-- QR-Code Bibliothek über CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8"></script>
+  <script>
+    const scanner = new Html5Qrcode("reader");
+    let lastCode = "";
+
+    function onScanSuccess(decodedText) {
+      if (decodedText === lastCode) return;
+      lastCode = decodedText;
+
+      document.getElementById("reader").style.display = "none";
+      const result = document.getElementById("result");
+      result.classList.remove("hidden");
+
+      const link = document.getElementById("spotifyLink");
+      link.href = decodedText; // Erwartet eine Spotify-URL wie https://open.spotify.com/track/...
+    }
+
+    function onScanFailure(err) {}
+
+    // Rückkamera verwenden
+    scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, onScanSuccess, onScanFailure)
+      .catch(err => {
+        alert("Kamera-Zugriff nicht möglich. Nutze stattdessen die Kamera-App deines Handys zum Scannen.");
+      });
+  </script>
+</body>
+</html>
